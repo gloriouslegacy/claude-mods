@@ -1,0 +1,16 @@
+{
+  "name": "todo-mark",
+  "version": "0.1.0",
+  "description": "Colours the to-do lines (▶ **할 일:** …) in Claude's replies, so what is left for you to do stands out in the terminal",
+  "author": {
+    "name": "gloriouslegacy"
+  },
+  "userConfig": {
+    "color": {
+      "type": "string",
+      "title": "To-do line colour",
+      "description": "A theme key (error, claude, success), #rrggbb or a colour name; empty means error",
+      "default": "error"
+    }
+  }
+}

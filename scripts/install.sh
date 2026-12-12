@@ -2,7 +2,7 @@
 # install.sh — install, update, roll back or remove the my-mods Claude Code plugins on Linux, macOS
 # and WSL (POSIX sh; macOS bash 3.2 is fine). Spec: docs/release/RELEASE.md chapter 6.
 #
-#   sh install.sh                          install or update to the latest release (all 4 plugins)
+#   sh install.sh                          install or update to the latest release (all 5 plugins)
 #   sh install.sh --version v1.4.0         a given release
 #   sh install.sh --plugins qhud,pinboard  only some plugins
 #   sh install.sh --zip my-mods-v1.4.0.zip a zip you already have (needs SHA256SUMS.txt beside it,
@@ -19,7 +19,7 @@
 
 REPO="gloriouslegacy/claude-mods"
 MARKET="my-mods"
-ALL_PLUGINS="qhud pinboard agent-flow qcompact"
+ALL_PLUGINS="qhud pinboard agent-flow qcompact todo-mark"
 # RETIRED is read by install-lib.sh
 # shellcheck disable=SC2034
 RETIRED="blast-radius replay-theater change-tutor"

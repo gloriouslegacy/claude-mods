@@ -17,7 +17,7 @@
    - 한쪽을 고치면 다른 쪽도 같은 커밋에서 맞춘다. `scripts/check.sh` 의 `copies` 단계가 위 1쌍을 항상 검사한다.
 3. **I/O 경계**: 플러그인마다 `hooks/register.tsx` 하나만 `'claude-code'` 를 import 하고 `$`(EngineInterface)를 만진다. 시계(`$.clock`)·저장(`$.store`)·네트워크(`$.http`)·프로세스(`$.process`)·모델(`$.model`)·화면(`$.ui`) 접근은 전부 여기다. 나머지 `hooks/*.ts` 는 순수 함수(파싱·계산·문구)이며 현재 시각도 인자로 받는다. 예외 한 종류: 화면 렌더 모듈(`hooks/*.tsx`, 예 agent-flow `view.tsx`, 2026-11-08 v2.4.0 결정)은 `$.ui.resolve(e)` 가 돌려준 컴포넌트(Box·Text·Button 등)와 상태·콜백을 인자로만 받아 트리를 돌려준다 — `'claude-code'` 를 import 하지 않고 `$` 를 받지 않는다.
 4. **의존 방향**: `register.tsx` → 순수 모듈 → `../types`. 순수 모듈끼리는 단방향(예: qhud `view`→`weather`, `plan`→`weather`(타입); agent-flow `stats`→`flow`→`model`). 순수 모듈은 `register.tsx` 를 import 하지 않는다.
-5. **도메인 타입**: 플러그인마다 `types/index.d.ts` 한 장(손으로 씀). 앞부분은 도메인 타입, 끝은 `declare module 'claude-code' { … }` 로 호스트 API ambient 선언. 호스트 API 를 새로 쓰면 여기에 선언을 더한다. `.claude-plugin/types/` 는 엔진 생성물, 커밋 안 함.
+5. **도메인 타입**: 플러그인마다 `types/index.d.ts` 한 장(손으로 씀). 앞부분은 도메인 타입, 끝은 `declare module 'claude-code' { … }` 로 호스트 API ambient 선언. 호스트 API 를 새로 쓰면 여기에 선언을 더한다. `.claude-plugin/types/` 는 엔진 생성물, 커밋 안 함. 예외: atom 이 없는 todo-mark 는 선언할 것이 없어 이 파일을 두지 않고 도메인 타입을 순수 모듈에 둔다(2026-12-12 v2.17.0).
 6. **인터페이스**: 호스트 API 를 감싸는 어댑터 인터페이스는 두지 않는다. `register.tsx` 가 그 역할(연결 계층)을 한다.
 7. **데이터 소유권**: 세션 상태는 `atom({ plugin, key })`, 키는 플러그인 이름 아래. 세션을 넘는 사용자 데이터는 `$.store` — agent-flow `log`(최근 3000), pinboard `pins:<folder>`(폴더별 50). 각 플러그인은 자기 store 만 읽고 쓴다. 설정은 `plugin.json` `userConfig`(호스트가 `options` 로 전달).
 8. **캐시**: 별도 캐시 계층 없음. qhud 는 사용량 엔드포인트를 최대 5분마다(`PLAN_EVERY_MS`) 읽고 결과를 atom 에 둔다. git 상태는 갱신 주기마다 `git status` 를 3초 제한으로 실행.

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 개요
 
-`my-mods` marketplace: Claude Code 함수 훅(function hooks) 플러그인 3개 — `qhud`(상태 줄), `pinboard`(`/pin` 메모), `agent-flow`(main·subagent pane). Claude Code 2.1.287 이상 필요. 사용자 안내는 `README.md`(영문)·`README.ko.md`(한국어), 배포 체계 전체는 `docs/release/RELEASE.md`.
+`my-mods` marketplace: Claude Code 함수 훅(function hooks) 플러그인 5개 — `qhud`(상태 줄), `pinboard`(`/pin` 메모), `agent-flow`(main·subagent pane), `qcompact`(Compact 버튼), `todo-mark`(응답의 할 일 줄 색칠). Claude Code 2.1.287 이상 필요. 사용자 안내는 `README.md`(영문)·`README.ko.md`(한국어), 배포 체계 전체는 `docs/release/RELEASE.md`.
 
 ## 명령
 
@@ -18,7 +18,7 @@ claude --plugin-dir ./<mod>        # 한 세션에만 로드해 수동 확인; �
 
 - `check.sh` 는 `claude`·`node` 가 PATH 에 있어야 한다. package.json·tsconfig·빌드 단계는 없다 — TypeScript 는 호스트(Claude Code)가 직접 컴파일한다.
 
-## 구조 (3개 플러그인 공통)
+## 구조 (플러그인 공통)
 
 - `<mod>/.claude-plugin/plugin.json`: 이름·버전·`types`·`userConfig`(사용자가 `/config` 에서 바꾸는 키, 기본값 포함).
 - `<mod>/hooks/hooks.json` 은 `{ "modules": ["./register.tsx"] }` 뿐이다. `register.tsx` 가 `register: Register = (on, options) => …` 를 export 하고, `on(...)` 으로 엔진 이벤트를 구독하며 `$.command.register(...)` 로 슬래시 명령을 등록한다.

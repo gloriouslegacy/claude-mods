@@ -1,6 +1,6 @@
 # my-mods (한국어 안내)
 
-Claude Code 모드(함수 훅 플러그인) 4개입니다. **Claude Code 2.1.287 이상**이 필요합니다. 화면에 표시되는 문구는 모두 영어입니다.
+Claude Code 모드(함수 훅 플러그인) 5개입니다. **Claude Code 2.1.287 이상**이 필요합니다. 화면에 표시되는 문구는 모두 영어입니다.
 
 ---
 
@@ -114,6 +114,10 @@ last: implementer · Edit src/parser.ts
 
 아이디어는 effortless(HeyCubit)에서 얻었으며 코드는 복사하지 않았습니다. (Idea from effortless (HeyCubit).)
 
+### todo-mark — 할 일 줄 색칠
+
+`▶ **할 일:** ` 로 시작하는 줄(Claude Orchestration v0.43.0+ 가 사용자가 직접 할 일을 적을 때 쓰는 표시)을 터미널에서 색칠합니다. 코드 블록 안과 다른 줄은 그대로입니다. 화면만 바뀌며 저장된 메시지와 `/copy` 는 원문 그대로이고, 세션을 재개해도 색이 유지됩니다. 데스크톱 앱·VS Code 등 터미널이 아닌 화면은 바꾸지 않습니다. 설정 `todo-mark.color`(기본 `error`, 테마의 빨강)에는 `claude` 같은 테마 키나 `#ff0000` 같은 값을 쓸 수 있습니다. 설치하면 바로 켜지며 끄려면 `/plugin` 을 씁니다. Claude Code 2.1.346 에서 확인했습니다.
+
 ---
 
 ## 2. 설치
@@ -135,7 +139,7 @@ Expand-Archive my-mods-*.zip -DestinationPath .
 powershell -ExecutionPolicy Bypass -File .\my-mods\install.ps1
 ```
 
-압축을 푼 릴리스 안에서 실행하면 그 번들을 그대로 설치합니다(다운로드·체크섬 단계 없음). 스크립트만 따로 실행하면(`gh` 로그인 또는 `GITHUB_TOKEN` 필요) 최신 릴리스를 받아 `SHA256SUMS.txt`와 대조한 뒤 설치합니다. 플러그인 4개를 user 범위로 설치하고, 파일은 `${CLAUDE_CONFIG_DIR:-~/.claude}/claude-mods`(Windows는 `%USERPROFILE%\.claude\claude-mods`)에 두며, 그 폴더로 `my-mods` marketplace를 등록합니다. WSL은 Windows와 `~/.claude`가 따로이므로 쓰는 환경마다 각각 설치해야 합니다.
+압축을 푼 릴리스 안에서 실행하면 그 번들을 그대로 설치합니다(다운로드·체크섬 단계 없음). 스크립트만 따로 실행하면(`gh` 로그인 또는 `GITHUB_TOKEN` 필요) 최신 릴리스를 받아 `SHA256SUMS.txt`와 대조한 뒤 설치합니다. 플러그인 5개를 user 범위로 설치하고, 파일은 `${CLAUDE_CONFIG_DIR:-~/.claude}/claude-mods`(Windows는 `%USERPROFILE%\.claude\claude-mods`)에 두며, 그 폴더로 `my-mods` marketplace를 등록합니다. WSL은 Windows와 `~/.claude`가 따로이므로 쓰는 환경마다 각각 설치해야 합니다.
 
 릴리스의 `my-mods/` 루트에는 설치기 파일이 네 개 있습니다: `install.sh` + `install-lib.sh`, `install.ps1` + `install-lib.ps1`. 짝을 같은 폴더에 함께 두세요. 진입 파일이 lib를 같은 폴더, 번들, 설치 폴더의 `current` / `previous` 순으로 찾습니다.
 
@@ -143,7 +147,7 @@ powershell -ExecutionPolicy Bypass -File .\my-mods\install.ps1
 
 | 옵션 (bash / PowerShell) | 동작 |
 |---|---|
-| `--plugins qhud,pinboard` / `-Plugins qhud,pinboard` | 일부만 설치(기본: 4개 전부) |
+| `--plugins qhud,pinboard` / `-Plugins qhud,pinboard` | 일부만 설치(기본: 5개 전부) |
 | `--version v1.0.0` / `-Version v1.0.0` | 특정 버전 설치(기본: 최신) |
 | `--zip <파일>` `--sums <파일>` / `-Zip <파일>` `-Sums <파일>` | 이미 받은 zip으로 설치. `SHA256SUMS.txt`가 zip 옆에 있어야 하며, 다른 위치면 `--sums` 지정 |
 | `--dir <경로>` / `-Dir <경로>` | 설치 폴더 변경(홈 폴더·드라이브 루트·Claude 설정 폴더 자체는 거부) |
@@ -161,6 +165,7 @@ claude plugin install qhud@my-mods --scope user
 claude plugin install pinboard@my-mods --scope user
 claude plugin install agent-flow@my-mods --scope user
 claude plugin install qcompact@my-mods --scope user
+claude plugin install todo-mark@my-mods --scope user
 ```
 
 - `--scope user`로 설치하면 모든 프로젝트, 터미널, 데스크톱 앱 Code 탭에서 로드됩니다. 필요한 것만 설치해도 됩니다.
@@ -171,7 +176,7 @@ claude plugin install qcompact@my-mods --scope user
 
 ```bash
 # 이번 한 세션만
-claude --plugin-dir ./qhud --plugin-dir ./pinboard --plugin-dir ./agent-flow --plugin-dir ./qcompact
+claude --plugin-dir ./qhud --plugin-dir ./pinboard --plugin-dir ./agent-flow --plugin-dir ./qcompact --plugin-dir ./todo-mark
 ```
 
 ```json

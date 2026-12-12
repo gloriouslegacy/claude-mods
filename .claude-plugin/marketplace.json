@@ -4,7 +4,7 @@
     "name": "gloriouslegacy"
   },
   "metadata": {
-    "description": "Four Claude Code mods: qhud, pinboard, agent-flow, qcompact"
+    "description": "Five Claude Code mods: qhud, pinboard, agent-flow, qcompact, todo-mark"
   },
   "plugins": [
     {
@@ -30,6 +30,12 @@
       "source": "./qcompact",
       "description": "A [Compact] button above the prompt: press it twice within 5 seconds to run the built-in /compact",
       "version": "0.3.0"
+    },
+    {
+      "name": "todo-mark",
+      "source": "./todo-mark",
+      "description": "Colours the lines of Claude's reply that tell you to do something yourself (lines starting with ▶ **할 일:**), in the terminal",
+      "version": "0.1.0"
     }
   ]
 }

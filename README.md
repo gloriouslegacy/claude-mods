@@ -1,6 +1,6 @@
 # my-mods
 
-Four Claude Code mods (plugins of function hooks). Requires **Claude Code 2.1.287 or later**.
+Five Claude Code mods (plugins of function hooks). Requires **Claude Code 2.1.287 or later**.
 Korean guide: [README.ko.md](README.ko.md)
 
 ---
@@ -115,6 +115,10 @@ A `[Compact]` button (cyan bold) is always shown above the prompt. Click it once
 
 Idea from effortless (HeyCubit); no code was copied.
 
+### todo-mark — colour the to-do lines
+
+A line that starts with `▶ **할 일:** ` (the mark Claude Orchestration v0.43.0+ uses when it lists what you must do yourself) is coloured in the terminal. Lines inside code blocks and all other lines stay as they are. Only the screen changes: the saved message and `/copy` keep the original text, and the colour stays after you resume a session. The desktop app, VS Code and other non-terminal views are not changed. Setting `todo-mark.color` (default `error`, the theme's red) takes a theme key such as `claude` or a value such as `#ff0000`. It is on as soon as it is installed; turn it off in `/plugin`. Checked on Claude Code 2.1.346.
+
 ---
 
 ## 2. Install
@@ -136,7 +140,7 @@ Expand-Archive my-mods-*.zip -DestinationPath .
 powershell -ExecutionPolicy Bypass -File .\my-mods\install.ps1
 ```
 
-Run from the unzipped release, the script installs that bundle (no download, no checksum step). Run it on its own (with `gh` logged in or `GITHUB_TOKEN` set) and it downloads the latest release and checks it against `SHA256SUMS.txt`. It installs all four plugins in user scope, puts the files in `${CLAUDE_CONFIG_DIR:-~/.claude}/claude-mods` (on Windows `%USERPROFILE%\.claude\claude-mods`), and registers the `my-mods` marketplace from there. WSL has its own `~/.claude`, separate from Windows: install in each environment you use.
+Run from the unzipped release, the script installs that bundle (no download, no checksum step). Run it on its own (with `gh` logged in or `GITHUB_TOKEN` set) and it downloads the latest release and checks it against `SHA256SUMS.txt`. It installs all five plugins in user scope, puts the files in `${CLAUDE_CONFIG_DIR:-~/.claude}/claude-mods` (on Windows `%USERPROFILE%\.claude\claude-mods`), and registers the `my-mods` marketplace from there. WSL has its own `~/.claude`, separate from Windows: install in each environment you use.
 
 The release carries four installer files at the top of `my-mods/`: `install.sh` + `install-lib.sh` and `install.ps1` + `install-lib.ps1`. Keep each pair together; the entry file looks for its lib beside itself, in the bundle, and in the install folder's `current` / `previous`.
 
@@ -144,7 +148,7 @@ If you sync `~/.claude` between machines (dotfiles), the install folder travels 
 
 | Option (bash / PowerShell) | Does |
 |---|---|
-| `--plugins qhud,pinboard` / `-Plugins qhud,pinboard` | Only some plugins (default: all four) |
+| `--plugins qhud,pinboard` / `-Plugins qhud,pinboard` | Only some plugins (default: all five) |
 | `--version v1.0.0` / `-Version v1.0.0` | A given release (default: latest) |
 | `--zip <file>` `--sums <file>` / `-Zip <file>` `-Sums <file>` | A zip you already have; `SHA256SUMS.txt` must sit beside it, or pass `--sums` |
 | `--dir <path>` / `-Dir <path>` | Install folder (not your home folder, a drive root or the Claude config folder itself) |
@@ -162,6 +166,7 @@ claude plugin install qhud@my-mods --scope user
 claude plugin install pinboard@my-mods --scope user
 claude plugin install agent-flow@my-mods --scope user
 claude plugin install qcompact@my-mods --scope user
+claude plugin install todo-mark@my-mods --scope user
 ```
 
 - `--scope user` loads them in every project, in the terminal and in the desktop app's Code tab. Install only the ones you want.
@@ -172,7 +177,7 @@ Other ways to load them:
 
 ```bash
 # one session only
-claude --plugin-dir ./qhud --plugin-dir ./pinboard --plugin-dir ./agent-flow --plugin-dir ./qcompact
+claude --plugin-dir ./qhud --plugin-dir ./pinboard --plugin-dir ./agent-flow --plugin-dir ./qcompact --plugin-dir ./todo-mark
 ```
 
 ```json
