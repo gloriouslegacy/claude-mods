@@ -117,7 +117,7 @@ Idea from effortless (HeyCubit); no code was copied.
 
 ### todo-mark — colour the to-do lines
 
-A line that starts with `▶ **할 일:** ` (the mark Claude Orchestration v0.43.0+ uses when it lists what you must do yourself) is coloured in the terminal. Lines inside code blocks and all other lines stay as they are. Only the screen changes: the saved message and `/copy` keep the original text, and the colour stays after you resume a session. The desktop app, VS Code and other non-terminal views are not changed. Setting `todo-mark.color` (default `error`, the theme's red) takes a theme key such as `claude` or a value such as `#ff0000`. It is on as soon as it is installed; turn it off in `/plugin`. Checked on Claude Code 2.1.346.
+A line that starts with `▶ **할 일:** ` (the mark Claude Orchestration v0.43.0+ uses when it lists what you must do yourself) is coloured in the terminal. So is a line where a list marker (`-`, `*`, `+`, `1.`, `1)`) and one space come first, as in `- ▶ **할 일:** …`; the marker is coloured too. Lines inside code blocks, indented sub-list lines, quotes and all other lines stay as they are. A list to-do line that has an indented line under it (a sub-list or a continuation) is not coloured either, so the list nesting stays intact. Only the screen changes: the saved message and `/copy` keep the original text, and the colour stays after you resume a session. The desktop app, VS Code and other non-terminal views are not changed. Setting `todo-mark.color` (default `error`, the theme's red) takes a theme key such as `claude` or a value such as `#ff0000`. It is on as soon as it is installed; turn it off in `/plugin`. Checked on Claude Code 2.1.346.
 
 ---
 

@@ -1,4 +1,4 @@
-// todo-mark tests: block, piece and colour functions, and the reply drawn on a stand-in host (docs/spec/v2.17.0.md F1)
+// todo-mark tests: block, piece and colour functions, and the reply drawn on a stand-in host (docs/spec/v2.17.0.md F1, v2.18.0.md F1)
 import { expect, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
 import { cleanColor, splitBlocks, splitPieces } from '../hooks/mark'
@@ -52,7 +52,7 @@ test('T1.2 a to-do line inside a fence is not picked, one after the fence is', (
 
 // T1.3
 test('T1.3 an indented, listed, quoted or unbold line is not a to-do line', () => {
-  for (const line of [' ▶ **할 일:** x', '- ▶ **할 일:** x', '> ▶ **할 일:** x', '▶ 할 일: x', 'see ▶ **할 일:** x', '▶ **할일:** x']) {
+  for (const line of [' ▶ **할 일:** x', '  - ▶ **할 일:** x', '> ▶ **할 일:** x', '▶ 할 일: x', 'see ▶ **할 일:** x', '▶ **할일:** x']) {
     expect(marks(line), line).toEqual([])
   }
 })
@@ -160,4 +160,70 @@ test('T1.8 100,000 characters split within a second each', () => {
   timed('backticks with a backtick in the info string', `${'`'.repeat(99_998)} \``)
   timed('a long run of indentation', `${' '.repeat(100_000)}x`)
   timed('a long run of quote and list markers', `${'> - 1. '.repeat(15_000)}x`)
+})
+
+// v2.18.0 F1: a to-do line behind a list marker
+const LISTED = '- ▶ **할 일:** x'
+
+test('v2.18.0 T1.1 a to-do line behind each list marker is picked, the marker in the first plain piece', () => {
+  for (const marker of ['-', '*', '+', '2.', '3)', '10.']) {
+    const line = `${marker} ▶ **할 일:** run **it** now`
+    expect(marks(line), marker).toEqual([line])
+    expect(splitPieces(line).map(p => p.text).join(''), marker).toBe(line.replaceAll('**', ''))
+    expect(splitPieces(line)[0], marker).toEqual({ text: `${marker} ▶ `, isBold: false, isCode: false })
+  }
+})
+
+test('v2.18.0 T1.2 malformed or followed by an indented line is not picked; followed by a flush line or fence is', () => {
+  for (const text of [
+    `\`\`\`\n${LISTED}\n\`\`\``,
+    '-\t▶ **할 일:** x',
+    `  ${LISTED}`,
+    '> ▶ **할 일:** x',
+    '-▶ **할 일:** x',
+    '-  ▶ **할 일:** x',
+    '- [ ] ▶ **할 일:** x',
+    '1234567890. ▶ **할 일:** x',
+    '- ▶ 할 일: x',
+    `${LISTED}\n  - a`,
+    `${LISTED}\n  more`,
+    `${LISTED}\n \n    code`,
+  ]) {
+    expect(marks(text), text).toEqual([])
+  }
+  expect(marks(`${LISTED}\n\nafter`)).toEqual([LISTED])
+  expect(marks(`${LISTED}\n\`\`\`\n  code\n\`\`\``)).toEqual([LISTED])
+  // a line with no list marker keeps the v2.17.0 rule
+  expect(marks(`${MARK}\n  more`)).toEqual([MARK])
+})
+
+const LIST = '- fixing: x\n- ▶ **할 일:** register the key again.\n- reviewing: y'
+
+test('v2.18.0 T1.3 a to-do line mid-list splits it into Markdown on each side with no gap', async ($, on) => {
+  expect(splitBlocks(LIST)).toEqual([
+    { isMark: false, text: '- fixing: x', hasGap: false },
+    { isMark: true, text: '- ▶ **할 일:** register the key again.', hasGap: false },
+    { isMark: false, text: '- reviewing: y', hasGap: false },
+  ])
+  const ui = await draw([$, on], LIST)
+  expect((await ui.findAll({ type: 'Markdown' })).map(m => m.props.text)).toEqual(['- fixing: x', '- reviewing: y'])
+  const texts = await ui.findAll({ type: 'Text' })
+  expect(texts[1]?.text).toBe('- ▶ 할 일: register the key again.')
+  expect(texts.find(t => t.text === '- ▶ ')?.props.color).toBe('error')
+  expect((await ui.findAll({ type: 'Box' })).map(b => b.props.marginTop ?? null)).toEqual([1, null, null, 0, 0, 0])
+})
+
+test('v2.18.0 T1.4 the blocks joined hold every line of the source in order, listed to-do lines included', () => {
+  const filled = (s: string) => s.split('\n').filter(l => l.trim() !== '').join('\n')
+  const text = `- a\n${LISTED}\n  - c\n\n* ▶ **할 일:** d\n1. e\n2) ▶ **할 일:** f\n\n`
+  expect(filled(splitBlocks(text).map(b => b.text).join('\n'))).toBe(filled(text))
+  expect(marks(text)).toEqual(['* ▶ **할 일:** d', '2) ▶ **할 일:** f'])
+})
+
+test('v2.18.0 T1.6 100,000 characters of listed to-do lines split within a second', () => {
+  const text = `${LISTED}\n`.repeat(7_000)
+  expect(text.length >= 100_000).toBe(true)
+  const start = Date.now()
+  for (const b of splitBlocks(text)) if (b.isMark) splitPieces(b.text)
+  expect(Date.now() - start < 1000).toBe(true)
 })

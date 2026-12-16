@@ -35,7 +35,7 @@
       "name": "todo-mark",
       "source": "./todo-mark",
       "description": "Colours the lines of Claude's reply that tell you to do something yourself (lines starting with ▶ **할 일:**), in the terminal",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }

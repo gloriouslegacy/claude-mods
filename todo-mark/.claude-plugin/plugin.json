@@ -1,6 +1,6 @@
 {
   "name": "todo-mark",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Colours the to-do lines (▶ **할 일:** …) in Claude's replies, so what is left for you to do stands out in the terminal",
   "author": {
     "name": "gloriouslegacy"

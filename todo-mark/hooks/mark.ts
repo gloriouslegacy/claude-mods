@@ -6,11 +6,18 @@ export type Block = { isMark: boolean; text: string; hasGap: boolean }
 /** A stretch of a to-do line drawn in one style. */
 export type Piece = { text: string; isBold: boolean; isCode: boolean }
 
-// The text is agreed with Claude Orchestration (fable v0.43.0), which writes it.
-const MARK = /^▶ \*\*할 일:\*\*/
+// The text is agreed with Claude Orchestration (fable v0.43.0), which writes it; a list marker before it is taken too, for replies that break that rule.
+const MARK = /^(?:([-*+]|\d{1,9}[.)]) )?▶ \*\*할 일:\*\*/
 // A fence may open behind indentation, quote marks and list markers; a backtick in a backtick fence's info string makes it no fence.
 const OPEN = /^(?:[\s>]|(?:[-*+]|\d{1,9}[.)])(?=\s))*(?:(`{3,})[^`]*$|(~{3,}))/
 const CLOSE = /^[\s>]*(`{3,}|~{3,})\s*$/
+
+/** Whether the next non-blank line is indented: a listed to-do line then has sub-items or a continuation that splitting would unnest. */
+const hasIndentedNext = (lines: string[], at: number): boolean => {
+  let next = at + 1
+  while (lines[next]?.trim() === '') next++
+  return /^[ \t]/.test(lines[next] ?? '')
+}
 
 /** The reply as blocks in order. Blank lines at a block's edges are left out; `hasGap` says one stood before it. */
 export const splitBlocks = (text: string): Block[] => {
@@ -19,7 +26,8 @@ export const splitBlocks = (text: string): Block[] => {
   let fence = ''
   lines.forEach((line, at) => {
     if (line.trim() === '') return
-    const isMark = fence === '' && MARK.test(line)
+    const mark = fence === '' ? MARK.exec(line) : null
+    const isMark = mark !== null && !(mark[1] && hasIndentedNext(lines, at))
     if (fence === '') {
       const open = OPEN.exec(line)
       fence = open?.[1] ?? open?.[2] ?? ''

@@ -2,6 +2,12 @@
 
 Newest first. Each release is one `## vX.Y.Z (date)` section; the release workflow publishes that section as the release notes.
 
+## v2.18.0 (2026-12-16)
+
+- Changed: todo-mark 0.2.0 also colours a to-do line that follows a list marker (`-`, `*`, `+`, `1.`, `1)`), such as `- ▶ **할 일:** …`; the marker is coloured with it. Indented sub-list lines, quotes and lines inside code blocks are still not coloured. A list to-do line that has an indented line under it is not coloured either, so list nesting stays intact. Only the screen changes.
+- No setting keys changed or removed.
+- Plugins: qhud 0.23.0, pinboard 0.8.0, agent-flow 0.13.0, qcompact 0.3.0, todo-mark 0.2.0.
+
 ## v2.17.0 (2026-12-12)
 
 - Added: new plugin todo-mark 0.1.0. It colours lines that start with `▶ **할 일:** ` in the terminal (setting `color`, default `error`). Code blocks and other lines are unchanged; only the screen changes.
